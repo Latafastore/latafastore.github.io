@@ -393,7 +393,7 @@ function render(p,t){
   else{y=((o.y-t*.03*o.v)%1+1)%1*H;x+=Math.sin(t+o.ph)*10;a=amt*.8*(y/H)}
   cx2.fillStyle=`rgba(${col},${a})`;cx2.beginPath();cx2.arc(x,y,o.s*(mode==='rise'?1.3:1),0,7);cx2.fill()})}
 }
-function frame(now){const t=now/1000;tgt=window.__P!=null?window.__P:prog();cur=window.__P!=null?tgt:cur+(tgt-cur)*.12;if(Math.abs(tgt-cur)<.0002)cur=tgt;render(cur,t);requestAnimationFrame(frame)}
+function frame(now){const t=window.__T!=null?window.__T:now/1000;tgt=window.__P!=null?window.__P:prog();cur=window.__P!=null?tgt:cur+(tgt-cur)*.12;if(Math.abs(tgt-cur)<.0002)cur=tgt;render(cur,t);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 $('whoGo').onclick=()=>{const n=$('who').value.trim();top.location.href='https://latafastore.github.io/gift/'+(n?'?n='+encodeURIComponent(n)+'&auto=1':'')};
 $('who').addEventListener('keydown',e=>{if(e.key==='Enter')$('whoGo').click()});
