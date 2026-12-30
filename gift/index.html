@@ -18,7 +18,7 @@ body.locked{overflow:hidden;height:100svh}
  radial-gradient(50% 35% at 10% 90%,rgba(176,138,79,.14),transparent 70%),var(--paper)}
 .paper:after{content:"";position:absolute;inset:0;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px 22px;transition:background .4s}
-.top.s{background:rgba(247,241,232,.82);backdrop-filter:blur(10px)}
+.top.s{background:#f7f1e8;box-shadow:0 1px 0 rgba(0,0,0,.06)}
 .logo{display:flex;flex-direction:column;line-height:1;color:var(--gold)}
 .logo b{font-family:Tajawal;font-weight:500;font-size:21px}
 .logo i{font-style:normal;font-family:'Playfair Display';font-size:8px;letter-spacing:.35em;margin-top:4px}
@@ -138,6 +138,7 @@ body.locked{overflow:hidden;height:100svh}
 .foot b{display:block;font-family:Amiri;font-size:20px;color:var(--ink);margin-bottom:4px}
 .again{display:inline-block;margin-top:10px;color:var(--deep);font-weight:600;cursor:pointer;border-bottom:1px solid}
 @media(min-width:900px){#ask,.sec{max-width:640px;margin:0 auto}.pc{flex-basis:300px}#ask h1{font-size:80px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body class="locked">
@@ -149,9 +150,9 @@ body.locked{overflow:hidden;height:100svh}
  <h1><span>لمين</span> <span style="animation-delay:.15s">الهدية؟</span></h1>
  <p class="l">اكتب اسم اللي تحبه… وخلّنا نوريك هديته.</p>
  <div class="field">
-  <div class="inp"><input id="name" maxlength="14" placeholder="اكتب الاسم هنا" autocomplete="off" enterkeyhint="go"></div>
+  <div class="inp"><input id="name" aria-label="اسم الشخص اللي تهديه" maxlength="14" placeholder="اكتب الاسم هنا" autocomplete="off" enterkeyhint="go"></div>
   <div class="seg"><button data-g="f" class="on">لها</button><button data-g="m">له</button></div>
-  <button class="go" id="go" disabled>شوف هديتها</button>
+  <button class="go" id="go" disabled aria-label="كمل">شوف هديتها</button>
   <span class="skip">الاسم يبقى عندك، ما نحفظه ولا نرسله لأحد.</span>
  </div>
 </section>

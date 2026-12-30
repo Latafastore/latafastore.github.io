@@ -6,7 +6,7 @@
 <title>بكرة · لأبوي · لطافة</title>
 <meta name="description" content="كل مرة تقول بكرة… الليلة غير.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=Tajawal:wght@500&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=Tajawal:wght@500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#060a18;color:#fff;font-family:Cairo,sans-serif;-webkit-font-smoothing:antialiased}
@@ -23,7 +23,7 @@ html,body{background:#060a18;color:#fff;font-family:Cairo,sans-serif;-webkit-fon
 .logo{display:flex;flex-direction:column;line-height:1;color:#D9C397}
 .logo b{font-family:Tajawal;font-weight:500;font-size:21px}
 .logo i{font-style:normal;font-family:'Playfair Display';font-size:8px;letter-spacing:.35em;margin-top:4px}
-.top a{font-size:12px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:30px;backdrop-filter:blur(6px)}
+.top a{font-size:12px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:30px;background:rgba(0,0,0,.35)}
 /* captions */
 .cap{position:absolute;left:0;right:0;top:15%;z-index:10;text-align:center;padding:0 28px;opacity:0;pointer-events:none;text-shadow:0 2px 24px rgba(0,0,0,.5)}
 .cap .s{font-family:Amiri;font-size:20px;opacity:.8}
@@ -91,6 +91,7 @@ html,body{background:#060a18;color:#fff;font-family:Cairo,sans-serif;-webkit-fon
 .cta{margin-top:12px;height:52px;background:transparent;border:1px solid rgba(243,230,200,.5);color:#F3E6C8}
 .dl{font-size:12px;opacity:.6;text-align:center;margin-top:16px;line-height:1.9}
 @media(min-width:760px){.cap .b{font-size:68px}#end{align-items:center;text-align:center}#end>*{width:100%;max-width:480px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -278,7 +279,7 @@ html,body{background:#060a18;color:#fff;font-family:Cairo,sans-serif;-webkit-fon
  <div id="end">
   <h2>وأنت…<br>مين ودّك تفرّحه؟</h2>
   <p>اكتب اسمه، ونوريك هدية تشبهه، وكرت إهداء باسمه يوصل على الواتساب.</p>
-  <div class="row"><input id="who" maxlength="14" placeholder="أمي، أبوي، زوجتي…"><button id="whoGo">يلا</button></div>
+  <div class="row"><input id="who" aria-label="مين ودك تفرّحه" maxlength="14" placeholder="أمي، أبوي، زوجتي…"><button id="whoGo" aria-label="كمل">يلا</button></div>
   <a class="cta" target="_top" href="https://latafastore.online/ساعة-رجالية-فضية-كرونوغراف-ستيل/p1830450358">شوف «قائد» · ٢٠٩ ريال</a>
   <div class="dl">جدة ومكة خلال ٢ إلى ٤ أيام · شحن مجاني فوق ١٩٩</div>
  </div>
