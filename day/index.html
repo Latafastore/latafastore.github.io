@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>يوم في حياته · لطافة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=Tajawal:wght@500&family=Playfair+Display:wght@500&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b1020;color:#fff;font-family:Cairo,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+#sky{position:fixed;inset:0;z-index:0}
+#stars,#sun,#moon,#clouds,#city{position:fixed;left:0;right:0;pointer-events:none}
+#stars{inset:0;z-index:1}
+#sun{z-index:1;width:46vmin;height:46vmin;left:0;top:0;border-radius:50%;will-change:transform}
+#moon{z-index:1;width:14vmin;height:14vmin;left:0;top:0;border-radius:50%;box-shadow:inset -3.2vmin -1.2vmin 0 0 #f4ecd6;opacity:0;filter:drop-shadow(0 0 2.5vmin rgba(244,236,214,.45))}
+#clouds{inset:0;z-index:1}
+#clouds i{position:absolute;border-radius:50%;filter:blur(22px)}
+#city{bottom:0;z-index:2;height:34vh}
+#city svg{position:absolute;bottom:0;left:0;width:100%;height:100%}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:3;display:block}
+#vig{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(130% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.35) 100%)}
+#track{position:relative;height:1000vh;z-index:5;pointer-events:none}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;z-index:9;color:var(--ink,#fff)}
+.logo{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.logo b{font-family:Tajawal;font-weight:500;font-size:21px}
+.logo i{font-style:normal;font-family:'Playfair Display';font-size:8px;letter-spacing:.35em;margin-top:4px}
+.top a{pointer-events:auto;font-size:13px;color:inherit;text-decoration:none;border:1px solid currentColor;padding:8px 18px;border-radius:30px;opacity:.85}
+.clock{position:fixed;z-index:8;top:76px;right:26px;display:flex;align-items:baseline;gap:10px;color:var(--ink,#fff);font-family:Marcellus}
+.clock b{font-family:Cairo;font-weight:600;font-size:15px;letter-spacing:.02em}
+.clock span{font-family:Cairo;font-size:13px;opacity:.75}
+.clock:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8;align-self:center;animation:pl 1s steps(2) infinite}
+@keyframes pl{50%{opacity:.2}}
+.ch{position:fixed;left:0;right:0;top:118px;padding:0 26px;z-index:7;opacity:0;pointer-events:none;text-align:right;color:var(--ink,#fff)}
+.ey{font-family:Marcellus;font-size:11px;letter-spacing:.36em;direction:ltr;text-align:right;display:block;margin-bottom:12px;opacity:.75}
+.ch h2{font-family:Amiri;font-weight:700;font-size:44px;line-height:1.28}
+.ch p{font-size:15px;line-height:1.95;margin-top:12px;max-width:440px;opacity:.82}
+.ch .w{display:inline-block;opacity:0}
+.hint{position:fixed;bottom:44px;left:0;right:0;text-align:center;font-size:13px;z-index:7;color:var(--ink,#fff)}
+.hint:after{content:"";display:block;width:1px;height:36px;margin:12px auto 0;background:linear-gradient(currentColor,transparent);animation:hb 2.2s infinite}
+@keyframes hb{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.dial{position:fixed;left:22px;right:22px;bottom:16px;z-index:9;height:2px;background:rgba(255,255,255,.18);border-radius:2px}
+.dial u{position:absolute;inset:0;right:auto;width:0;background:var(--ink,#fff);border-radius:2px;left:auto;right:0}
+.dial i{position:absolute;top:-4px;width:2px;height:10px;background:var(--ink,#fff);opacity:.5}
+.end{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:30px 26px 42px;background:linear-gradient(transparent,rgba(5,8,20,.9) 22%);opacity:0;pointer-events:none;text-align:center;color:#fff}
+.end.on{pointer-events:auto}
+.end h2{font-family:Amiri;font-weight:700;font-size:38px;line-height:1.3}
+.end .s{font-size:15px;opacity:.8;margin-top:6px}
+.bt{display:block;margin:20px auto 0;max-width:420px;background:#F4ECD6;color:#0b1020;text-decoration:none;font-weight:700;font-size:17px;padding:16px;border-radius:40px;box-shadow:0 0 0 0 rgba(244,236,214,.5);animation:pu 2.4s infinite}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(244,236,214,.45)}70%{box-shadow:0 0 0 16px rgba(244,236,214,0)}100%{box-shadow:0 0 0 0 rgba(244,236,214,0)}}
+.end .g{font-size:13px;margin-top:16px}
+.end .g2,.end .dl{font-size:12px;opacity:.7;margin-top:5px}
+.end .nt{font-size:10.5px;opacity:.45;margin-top:12px}
+#load{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b1020;color:#F4ECD6;transition:opacity 1.2s}
+#load b{font-family:Tajawal;font-weight:500;font-size:30px}
+#load i{font-style:normal;font-family:'Playfair Display';font-size:9px;letter-spacing:.4em;margin-top:6px}
+@media(min-width:900px){.ch{right:8vw;left:auto;width:560px;top:30vh}.ch h2{font-size:64px}.clock{right:8vw;top:24vh}.end{left:auto;right:7vw;width:470px;bottom:12vh;border-radius:26px;background:rgba(5,8,20,.6);backdrop-filter:blur(12px)}}
+</style>
+<script type="importmap">{"imports":{"three":"../time/lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="load"><b>لطافة</b><i>LATAFA</i></div>
+<div id="sky"></div>
+<canvas id="stars"></canvas>
+<div id="sun"></div>
+<div id="moon"></div>
+<div id="clouds"></div>
+<div id="city"></div>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+
+<div class="top"><div class="logo"><b>لطافة</b><i>LATAFA</i></div><a href="https://latafastore.online/ساعات/c805179633" target="_top">الساعات</a></div>
+<div class="clock" id="clock"><b id="ct">٥:٣٠ ص</b><span id="cn">الفجر</span></div>
+
+<section class="ch" data-a="0" data-b=".12"><span class="ey">A DAY · 05:30</span><h2>يومه يبدأ…<br>قبل الكل.</h2><p>والساعة اللي على يده، تعرف كيف تبدأ معه.</p></section>
+<section class="ch" data-a=".15" data-b=".31"><span class="ey">MORNING · 09:00</span><h2>وقته ثمين…<br>ويعرف قيمته.</h2><p>الدوام، المواعيد، الاجتماعات. ساعة واضحة تقول له كل شي بنظرة.</p></section>
+<section class="ch" data-a=".35" data-b=".51"><span class="ey">AFTERNOON · 16:00</span><h2>طلعة بسيطة…<br>بس تبان التفاصيل.</h2><p>القهوة، الأصحاب، والشمس الذهبية على حافة الإطار.</p></section>
+<section class="ch" data-a=".55" data-b=".71"><span class="ey">MAGHRIB · 18:15</span><h2>في المجلس…<br>أول شي يشوفونه.</h2><p>لمّة المغرب، والسلام باليد… والساعة تتكلم قبله.</p></section>
+<section class="ch" data-a=".75" data-b=".9"><span class="ey">NIGHT · 21:30</span><h2>ليلة مهمة…<br>تبيها تكون كاملة.</h2><p>عرس، عشاء، مناسبة. لمعة هادية تكمّل الشياكة.</p></section>
+
+<div class="hint" id="hint">انزل… وعِش يومه</div>
+<div class="dial" id="dial"><u id="du"></u></div>
+
+<div class="end" id="end">
+<h2>كل يوم…<br>يستاهل ساعة تليق فيه.</h2>
+<div class="s">ساعات له ولها، تختار منها اللي تشبهك.</div>
+<a class="bt" href="https://latafastore.online/ساعات/c805179633" target="_top">شوف الساعات</a>
+<div class="g">هدية للي تحبه… أو لك، تستاهلها</div>
+<div class="g2">كرت إهداء إلكتروني باسم اللي تهديه، يوصل على الواتساب</div>
+<div class="dl">جدة ومكة خلال ٢ إلى ٤ أيام · شحن مجاني فوق ١٩٩</div>
+<div class="nt">الساعة في هذه الصفحة تصميم فنّي للعرض، وساعاتنا تلقاها في قسم الساعات.</div>
+</div>
+<div id="track"></div>
+
+<script type="module">
+import * as T from 'three';
+
+const TAU=Math.PI*2,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+
+/* ---------- the day (scenes) ---------- */
+// p, sky top/mid/bottom, sun {x,y,size,col,op}, ink, key light colour & intensity, night factor, minutes, label, pose[rx,ry,rz,dist]
+const D=[
+ {p:0,   sky:['#262a57','#b9718d','#f2b996'],sun:[.18,.80,1.0,'#ffd6c0',.85],ink:'#ffffff',key:'#ffc3ad',ki:2.0,n:.25,m:330, l:'الفجر',  pose:[.38,-.62,-.16,9.6]},
+ {p:.22, sky:['#4f9fd6','#9fcdec','#eef6f7'],sun:[.32,.16,.62,'#fffaf0',.95],ink:'#14202c',key:'#ffffff',ki:3.2,n:0,  m:540, l:'الضحى',  pose:[.06,-.14,-.02,7.0]},
+ {p:.42, sky:['#6e9fc4','#e6bf86','#f7deae'],sun:[.72,.34,.8,'#ffe1a6',.95],ink:'#2a1a0c',key:'#ffd394',ki:3.0,n:0,  m:960, l:'العصر',  pose:[.18, .78, .04,7.4]},
+ {p:.62, sky:['#2a2250','#b24f6c','#f2954a'],sun:[.22,.5,1.6,'#ff9a52',1],  ink:'#ffffff',key:'#ff9658',ki:2.6,n:.35,m:1095,l:'المغرب', pose:[.92, .12, .0, 8.6]},
+ {p:.8,  sky:['#03071a','#0a1636','#18284c'],sun:[.8,1.3,.5,'#ffffff',0],    ink:'#ffffff',key:'#9fb5ff',ki:1.4,n:1,  m:1290,l:'الليل',  pose:[.24,-.42,-.06,7.2]},
+ {p:1,   sky:['#03071a','#0a1636','#1b2c52'],sun:[.8,1.3,.5,'#ffffff',0],    ink:'#ffffff',key:'#9fb5ff',ki:1.4,n:1,  m:1320,l:'الليل',  pose:[.16,-.22,-.03,11.5]}
+];
+function at(p){let i=0;while(i<D.length-2&&p>D[i+1].p)i++;const a=D[i],b=D[i+1];
+ // hold a little on each scene, then travel
+ let t=clamp((p-a.p)/(b.p-a.p));t=ease(clamp((t-.28)/.72));return{a,b,t,i}}
+
+/* ---------- sky DOM ---------- */
+const sky=document.getElementById('sky'),sun=document.getElementById('sun'),moon=document.getElementById('moon');
+const root=document.documentElement;
+// stars
+const sc=document.getElementById('stars'),sx=sc.getContext('2d');let starList=[];
+function makeStars(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;starList=[];
+ for(let i=0;i<220;i++)starList.push([Math.random()*sc.width,Math.random()*sc.height*.7,Math.random()*1.4+.3,Math.random()*TAU])}
+// clouds
+const cl=document.getElementById('clouds');const clouds=[];
+for(let i=0;i<6;i++){const e=document.createElement('i');const w=30+Math.random()*40;e.style.width=w+'vw';e.style.height=w*.18+'vw';e.style.top=(8+Math.random()*40)+'vh';cl.appendChild(e);clouds.push({e,x:Math.random()*130-15,s:.6+Math.random()*.8})}
+// city skyline (procedural, two layers + palms + minaret)
+const city=document.getElementById('city');
+function rnd(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+function buildCity(){
+ const W=1000,H=340,r=rnd(7);let back='',front='',win='';
+ let x=-10;while(x<W){const w=30+r()*60,h=90+r()*190;back+=`<rect x="${x}" y="${H-h}" width="${w}" height="${h}"/>`;
+  if(r()>.7)back+=`<rect x="${x+w/2-2}" y="${H-h-30}" width="4" height="30"/>`;x+=w+4+r()*10}
+ x=-10;while(x<W){const w=40+r()*80,h=40+r()*90;front+=`<rect x="${x}" y="${H-h}" width="${w}" height="${h}" rx="2"/>`;
+  for(let wy=H-h+10;wy<H-8;wy+=14)for(let wx=x+6;wx<x+w-8;wx+=12)if(r()>.45)win+=`<rect x="${wx}" y="${wy}" width="5" height="7"/>`;
+  x+=w+2}
+ // minaret + dome
+ const mx=640;front+=`<rect x="${mx}" y="${H-230}" width="16" height="230"/><rect x="${mx-4}" y="${H-170}" width="24" height="8"/><path d="M${mx} ${H-230} L${mx+8} ${H-262} L${mx+16} ${H-230}Z"/><path d="M${mx+40} ${H-60} a50 50 0 0 1 100 0Z"/><rect x="${mx+36}" y="${H-60}" width="108" height="60"/>`;
+ // palms
+ function palm(px,h,s){let d=`<path d="M${px} ${H} Q${px+6} ${H-h/2} ${px+2} ${H-h}" stroke-width="${5*s}" fill="none"/>`;
+  for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*.42,ex=px+2+Math.cos(a)*48*s,ey=H-h+Math.sin(a)*48*s+18*s;d+=`<path d="M${px+2} ${H-h} Q${(px+2+ex)/2} ${H-h-16*s} ${ex} ${ey}" stroke-width="${4*s}" fill="none"/>`}return d}
+ const palms=palm(90,150,1)+palm(140,110,.8)+palm(860,140,.95)+palm(920,100,.75);
+ city.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">
+ <g id="cb">${back}</g><g id="cf">${front}</g><g id="cw">${win}</g><g id="cp" stroke-linecap="round">${palms}</g></svg>`;
+}
+buildCity();
+const cb=()=>document.getElementById('cb'),cf=()=>document.getElementById('cf'),cw=()=>document.getElementById('cw'),cp=()=>document.getElementById('cp');
+
+/* ---------- three ---------- */
+const cv=document.getElementById('c');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=T.SRGBColorSpace;R.setClearColor(0,0);
+const S=new T.Scene(),C=new T.PerspectiveCamera(26,1,.05,100);
+const pm=new T.PMREMGenerator(R);
+// one environment per scene: gradient sky dome + sun patch + city glow
+const envs=D.map(d=>{const sc=new T.Scene();
+ const g=new T.SphereGeometry(10,48,24),cols=[],pos=g.attributes.position;
+ const top=new T.Color(d.sky[0]),mid=new T.Color(d.sky[1]),bot=new T.Color(d.sky[2]),ground=new T.Color(d.n>.5?'#141a2c':'#3a3128');
+ for(let i=0;i<pos.count;i++){const y=pos.getY(i)/10;let c;if(y>=0)c=y<.3?bot.clone().lerp(mid,y/.3):mid.clone().lerp(top,(y-.3)/.7);else c=bot.clone().lerp(ground,Math.min(1,-y/.2));cols.push(c.r,c.g,c.b)}
+ g.setAttribute('color',new T.Float32BufferAttribute(cols,3));
+ sc.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
+ if(d.sun[4]>0){const s=new T.Mesh(new T.SphereGeometry(1.6,16,8),new T.MeshBasicMaterial({color:new T.Color(d.sun[3]).multiplyScalar(6)}));
+  const ax=(d.sun[0]-.5)*14,ay=(1-d.sun[1])*7-1;s.position.set(ax,ay,6);sc.add(s)}
+ const soft=new T.Mesh(new T.PlaneGeometry(8,3),new T.MeshBasicMaterial({color:new T.Color(d.n>.5?'#ffcf8a':'#ffffff').multiplyScalar(d.n>.5?1.2:1.6),side:T.DoubleSide}));soft.position.set(-5,4,3);soft.lookAt(0,0,0);sc.add(soft);
+ return pm.fromScene(sc,.03).texture});
+S.environment=envs[0];
+const key=new T.DirectionalLight(0xffffff,2);S.add(key);
+const rim=new T.DirectionalLight(0xffffff,1);rim.position.set(-4,2,-5);S.add(rim);
+const city1=new T.PointLight(0xffb469,0,12,1.5);city1.position.set(1.5,-3,3);S.add(city1);
+
+/* ---------- materials ---------- */
+const steel=new T.MeshPhysicalMaterial({color:0xe4e7ea,metalness:1,roughness:.14,clearcoat:1,clearcoatRoughness:.06});
+const brushed=new T.MeshStandardMaterial({color:0xcfd3d7,metalness:1,roughness:.34});
+const handM=new T.MeshPhysicalMaterial({color:0xf0f2f4,metalness:1,roughness:.1,clearcoat:1});
+const lumeM=new T.MeshStandardMaterial({color:0xeaf6ee,emissive:0x9bffd0,emissiveIntensity:0,roughness:.6});
+const glass=new T.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0,transparent:true,opacity:.04,envMapIntensity:1,clearcoat:1,side:T.DoubleSide,depthWrite:false});
+
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+// dial: champagne sunray, Arabic-Indic numerals at 12/3/6/9, applied batons elsewhere (separate meshes)
+function drawDial(g,w){const c=w/2;g.clearRect(0,0,w,w);
+ const rg=g.createRadialGradient(c*.85,c*.75,30,c,c,c);rg.addColorStop(0,'#fbf3e2');rg.addColorStop(.7,'#ead9bd');rg.addColorStop(1,'#cdb995');
+ g.fillStyle=rg;g.beginPath();g.arc(c,c,c,0,TAU);g.fill();
+ g.save();g.translate(c,c);for(let i=0;i<900;i++){g.rotate(TAU/900);g.fillStyle=i%2?'rgba(255,255,255,.09)':'rgba(120,90,50,.06)';g.fillRect(0,-1.2,c,2.4)}g.restore();
+ // minute track
+ g.save();g.translate(c,c);for(let i=0;i<60;i++){g.save();g.rotate(i*TAU/60);g.fillStyle='rgba(60,45,30,.7)';g.fillRect(-1.5,-c*.97,3,i%5?c*.035:c*.06);g.restore()}g.restore();
+ g.strokeStyle='rgba(60,45,30,.45)';g.lineWidth=2;g.beginPath();g.arc(c,c,c*.9,0,TAU);g.stroke();
+ // numerals
+ g.fillStyle='#2b2118';g.font='700 118px Amiri';g.textAlign='center';g.textBaseline='middle';
+ [['١٢',0],['٣',.25],['٦',.5],['٩',.75]].forEach(([n,f])=>{const a=f*TAU-Math.PI/2;g.fillText(n,c+Math.cos(a)*c*.7,c+Math.sin(a)*c*.7+8)});
+ // small seconds sub-dial ring at 6 is replaced by a quiet word
+ g.font='500 30px Tajawal';g.fillStyle='rgba(43,33,24,.6)';g.fillText('وقت',c,c+c*.33);
+}
+const dialTex=canvasTex(1024,1024,drawDial);
+const dialM=new T.MeshStandardMaterial({map:dialTex,metalness:.15,roughness:.42});
+
+/* ---------- watch ---------- */
+const watch=new T.Group();S.add(watch);
+{
+ const prof=[[0.99,.13],[1.03,.16],[1.12,.14],[1.17,.07],[1.18,0],[1.16,-.08],[1.1,-.13],[1.0,-.15],[0.9,-.15]].map(([r,z])=>new T.Vector2(r,z));
+ const g=new T.LatheGeometry(prof,180);g.rotateX(Math.PI/2);watch.add(new T.Mesh(g,brushed));
+ const bz=[[0.97,.13],[0.985,.19],[1.06,.2],[1.11,.15]].map(([r,z])=>new T.Vector2(r,z));
+ const bg=new T.LatheGeometry(bz,180);bg.rotateX(Math.PI/2);watch.add(new T.Mesh(bg,steel));
+ // lugs (soft, integrated)
+ const ls=new T.Shape();ls.moveTo(-.1,0);ls.lineTo(.1,0);ls.quadraticCurveTo(.09,.28,.05,.36);ls.lineTo(-.05,.36);ls.quadraticCurveTo(-.09,.28,-.1,0);
+ // crown
+ const cg=new T.CylinderGeometry(.1,.1,.16,48),cp2=cg.attributes.position;for(let i=0;i<cp2.count;i++){const x=cp2.getX(i),z=cp2.getZ(i),a=Math.atan2(z,x),k=1+.05*Math.cos(a*28);cp2.setX(i,x*k);cp2.setZ(i,z*k)}cg.computeVertexNormals();
+ const cr=new T.Mesh(cg,steel);cr.rotation.z=Math.PI/2;cr.position.x=1.27;watch.add(cr);
+ const st=new T.Mesh(new T.CylinderGeometry(.04,.04,.1,16),steel);st.rotation.z=Math.PI/2;st.position.x=1.17;watch.add(st);
+}
+const dial=new T.Mesh(new T.CircleGeometry(.97,128),dialM);dial.position.z=.04;watch.add(dial);
+// applied batons + lume dots
+const appl=new T.Group();appl.position.z=.05;watch.add(appl);
+for(let i=0;i<12;i++){if(i%3===0)continue;const a=i/12*TAU,b=new T.Mesh(new T.BoxGeometry(.035,.16,.025),handM);b.position.set(Math.sin(a)*.7,Math.cos(a)*.7,0);b.rotation.z=-a;appl.add(b);
+ const l=new T.Mesh(new T.CircleGeometry(.018,16),lumeM);l.position.set(Math.sin(a)*.83,Math.cos(a)*.83,.0);appl.add(l)}
+// hands
+function sword(len,w,lume){const s=new T.Shape();s.moveTo(-w*.6,-.08);s.lineTo(w*.6,-.08);s.lineTo(w/2,len*.85);s.lineTo(0,len);s.lineTo(-w/2,len*.85);s.closePath();
+ const g=new T.Group();g.add(new T.Mesh(new T.ExtrudeGeometry(s,{depth:.01,bevelEnabled:true,bevelThickness:.006,bevelSize:.005,bevelSegments:2}),handM));
+ if(lume){const ls=new T.Shape();ls.moveTo(-w*.22,len*.25);ls.lineTo(w*.22,len*.25);ls.lineTo(w*.18,len*.82);ls.lineTo(-w*.18,len*.82);ls.closePath();const lm=new T.Mesh(new T.ShapeGeometry(ls),lumeM);lm.position.z=.018;g.add(lm)}return g}
+const hH=sword(.5,.075,true),hM=sword(.76,.055,true);
+const hS=new T.Group();{const n=new T.Mesh(new T.BoxGeometry(.008,.95,.006),new T.MeshStandardMaterial({color:0xb8873e,metalness:1,roughness:.25}));n.position.y=.3;hS.add(n);
+ const tip=new T.Mesh(new T.CircleGeometry(.025,20),lumeM);tip.position.set(0,.62,.005);hS.add(tip)}
+const hub=new T.Mesh(new T.CylinderGeometry(.035,.035,.05,24),handM);hub.rotation.x=Math.PI/2;
+const glowTex=canvasTex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(170,255,215,1)');r.addColorStop(.35,'rgba(140,255,200,.35)');r.addColorStop(1,'rgba(140,255,200,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+const glowM=new T.SpriteMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending});
+function glow(parent,x,y,sz){const sp=new T.Sprite(glowM);sp.position.set(x,y,.03);sp.scale.set(sz,sz,1);parent.add(sp)}
+appl.children.filter(m=>m.geometry&&m.geometry.type==='CircleGeometry').forEach(m=>glow(appl,m.position.x,m.position.y,.13));
+glow(hH,0,.3,.16);glow(hM,0,.45,.16);glow(hS,0,.62,.1);
+const hands=new T.Group();hH.position.z=0;hM.position.z=.02;hS.position.z=.04;hub.position.z=.04;hands.add(hH,hM,hS,hub);hands.position.z=.07;watch.add(hands);
+{const c=new T.Mesh(new T.SphereGeometry(2.4,96,12,0,TAU,0,.42),glass);c.rotation.x=Math.PI/2;c.position.z=-2.06;c.scale.set(1,1,.5);watch.add(c)}
+// cognac leather strap with cream stitching
+const leatherTex=canvasTex(256,1024,(g,w,h)=>{g.fillStyle='#7a4526';g.fillRect(0,0,w,h);
+ const id=g.getImageData(0,0,w,h);for(let i=0;i<id.data.length;i+=4){const n=(Math.random()-.5)*22;id.data[i]+=n;id.data[i+1]+=n*.7;id.data[i+2]+=n*.5}g.putImageData(id,0,0);
+ const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(.15,'rgba(0,0,0,0)');gr.addColorStop(.85,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.strokeStyle='#efe1c4';g.lineWidth=4;g.setLineDash([13,9]);g.beginPath();g.moveTo(18,0);g.lineTo(18,h);g.moveTo(w-18,0);g.lineTo(w-18,h);g.stroke()});
+const leather=new T.MeshPhysicalMaterial({map:leatherTex,roughness:.5,clearcoat:.4,clearcoatRoughness:.45,sheen:.5,sheenColor:new T.Color('#c58a5a')});
+const edge=new T.MeshStandardMaterial({color:0x3a1e0e,roughness:.6});
+function strap(dir){const L=3.55,Wd=.9,Th=.12,g=new T.BoxGeometry(Wd,L,Th,1,90,1),pos=g.attributes.position,Rr=1.3;
+ for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i)+L/2,z=pos.getZ(i);x*=1-.22*Math.min(1,y/L*1.4);const a=y/Rr,rr=Rr-z;pos.setXYZ(i,x,rr*Math.sin(a),-(Rr-rr*Math.cos(a))-.08)}
+ g.computeVertexNormals();const m=new T.Mesh(g,[edge,edge,edge,edge,leather,edge]);const gr=new T.Group();gr.add(m);gr.position.y=dir*1.08;if(dir<0)gr.rotation.z=Math.PI;return gr}
+watch.add(strap(1),strap(-1));
+
+/* ---------- post ---------- */
+
+/* ---------- loop ---------- */
+const chs=[...document.querySelectorAll('.ch')];
+chs.forEach(el=>el.querySelectorAll('h2').forEach(h=>{h.innerHTML=h.innerHTML.split('<br>').map(l=>l.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ')).join('<br>')}));
+const dialBar=document.getElementById('dial');[.22,.42,.62,.8].forEach(m=>{const i=document.createElement('i');i.style.right=(m*100)+'%';dialBar.appendChild(i)});
+const du=document.getElementById('du'),end=document.getElementById('end'),hint=document.getElementById('hint');
+const ct=document.getElementById('ct'),cn=document.getElementById('cn');
+const AR='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+function fmt(m){m=Math.round(m)%1440;let h=Math.floor(m/60),mi=m%60;const pmx=h>=12;h=h%12||12;return ar(h)+':'+ar(String(mi).padStart(2,'0'))+(pmx?' م':' ص')}
+const mobile=()=>innerWidth<900;
+function prog(){const h=document.documentElement.scrollHeight-innerHeight;return h>0?clamp(scrollY/h):0}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();makeStars()}
+addEventListener('resize',resize);resize();
+let sp=0,last=performance.now(),t0=last,curEnv=0;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+ const forced=window.__P!=null,tp=forced?window.__P:prog();
+ sp+=(tp-sp)*(forced?1:1-Math.pow(.002,dt));const p=sp;
+ const {a,b,t:k,i}=at(p);
+ // sky
+ const s0=mix(hex(a.sky[0]),hex(b.sky[0]),k),s1=mix(hex(a.sky[1]),hex(b.sky[1]),k),s2=mix(hex(a.sky[2]),hex(b.sky[2]),k);
+ sky.style.background=`linear-gradient(180deg,${rgb(s0)} 0%,${rgb(s1)} 42%,${rgb(s2)} 76%)`;
+ // sun
+ const sxp=lerp(a.sun[0],b.sun[0],k),syp=lerp(a.sun[1],b.sun[1],k),ss=lerp(a.sun[2],b.sun[2],k),so=lerp(a.sun[4],b.sun[4],k),sc2=mix(hex(a.sun[3]),hex(b.sun[3]),k);
+ const vm=Math.min(innerWidth,innerHeight)*.46;
+ sun.style.background=`radial-gradient(circle,rgba(${sc2},1) 0%,rgba(${sc2},.95) 18%,rgba(${sc2},.35) 30%,rgba(${sc2},0) 70%)`;
+ sun.style.transform=`translate(${sxp*innerWidth-vm/2}px,${syp*innerHeight-vm/2}px) scale(${ss})`;sun.style.opacity=so;
+ // night
+ const n=lerp(a.n,b.n,k);
+ moon.style.opacity=clamp((n-.6)/.4);moon.style.transform=`translate(${innerWidth*.18}px,${innerHeight*(.2-n*.04)}px)`;
+ sx.clearRect(0,0,sc.width,sc.height);const so2=clamp((n-.3)/.7);
+ if(so2>0){for(const st of starList){const tw=.55+.45*Math.sin(t*2+st[3]);sx.globalAlpha=so2*tw;sx.fillStyle='#fff';sx.beginPath();sx.arc(st[0],st[1],st[2]*devicePixelRatio*.8,0,TAU);sx.fill()}}
+ // clouds
+ const cc=mix(hex(a.sky[2]),hex(b.sky[2]),k);clouds.forEach(c=>{c.x+=dt*c.s*.6;if(c.x>120)c.x=-60;c.e.style.transform=`translateX(${c.x}vw)`;c.e.style.background=`rgba(${cc},${.55*(1-n)})`});
+ // city colours
+ const base=mix(s2,[10,12,22],.72+n*.15),far=mix(s1,[20,20,40],.55+n*.25);
+ cf().setAttribute('fill',rgb(base));cp().setAttribute('stroke',rgb(base));cb().setAttribute('fill',rgb(far));
+ cw().setAttribute('fill',`rgba(255,196,120,${clamp((n-.2)/.6)*.9})`);
+ // ink colour
+ const ink=mix(hex(a.ink),hex(b.ink),k);root.style.setProperty('--ink',rgb(ink));
+ // clock
+ const mins=lerp(a.m,b.m,k);ct.textContent=fmt(mins);cn.textContent=k<.5?a.l:b.l;
+ // light & env
+ const want=k<.5?i:Math.min(D.length-1,i+1);if(want!==curEnv){curEnv=want;S.environment=envs[want]}
+ key.color.set(a.key).lerp(new T.Color(b.key),k);key.intensity=lerp(a.ki,b.ki,k);
+ key.position.set((sxp-.5)*12,(1-syp)*8,6);
+ rim.color.copy(new T.Color(rgb(s1)));rim.intensity=1.2;
+ city1.intensity=n*18;
+ lumeM.emissiveIntensity=clamp((n-.4)/.6)*2.4;glowM.opacity=clamp((n-.5)/.5)*.9;
+ R.toneMappingExposure=lerp(1.08,.95,n);
+ // pose
+ const pa=a.pose,pb=b.pose,po=pa.map((v,j)=>lerp(v,pb[j],k));
+ watch.rotation.set(po[0]+Math.sin(t*.5)*.015,po[1]+Math.sin(t*.32)*.04,po[2]);
+ const mob=mobile(),dist=po[3]*(mob?2.05:1.25);const ox=mob?0:-1.6,oy=mob?.55:0;
+ C.position.set(ox+Math.sin(t*.2)*.05,oy+Math.cos(t*.15)*.04,dist);C.lookAt(ox,oy,0);
+ watch.position.y=mob?-.05:0;
+ // hands to scene time + live seconds
+ const hh=mins/60;hH.rotation.z=-(hh%12)/12*TAU;hM.rotation.z=-(mins%60)/60*TAU;
+ const d=new Date(),sec=d.getSeconds()+d.getMilliseconds()/1000;hS.rotation.z=-sec/60*TAU;
+ // chapters
+ chs.forEach(el=>{const A=+el.dataset.a,B=+el.dataset.b,f=.03;let o=clamp(Math.min(A===0?1:(p-A)/f,(B-p)/f));el.style.opacity=o>0?1:0;
+  const ws=el.querySelectorAll('.w'),N=ws.length;ws.forEach((w,j)=>{const q=clamp(o*1.7-j/N*.7);w.style.opacity=q;w.style.transform=`translateY(${(1-q)*16}px)`;w.style.filter=`blur(${(1-q)*5}px)`});
+  el.querySelectorAll('p,.ey').forEach(x=>x.style.opacity=clamp(o*1.5-.4)*(x.tagName==='P'?.85:.75))});
+ hint.style.opacity=clamp(1-p*25);
+ const eo=clamp((p-.92)/.05);end.style.opacity=eo;end.classList.toggle('on',eo>.5);
+ document.getElementById('clock').style.opacity=1-eo;
+ du.style.width=(p*100)+'%';
+ R.render(S,C);requestAnimationFrame(frame);
+}
+requestAnimationFrame(tm=>{t0=tm;last=tm;frame(tm);setTimeout(()=>{const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.remove(),1300)},500)});
+document.fonts.load('700 118px Amiri').then(()=>document.fonts.load('500 30px Tajawal')).then(()=>{drawDial(dialTex.image.getContext('2d'),1024);dialTex.needsUpdate=true});
+</script>
+</body>
+</html>
