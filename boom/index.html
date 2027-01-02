@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>الكلمة الملغومة</title>
+<meta name="claude:search" content="لعبة جلسات عربية على جوال واحد: كل لاعب عليه كلمة ملغومة يعرفها الكل إلا هو. الجوال يسمع السوالف وينفجر أول ما تنقال الكلمة، أو يضغط اللاعبون زر. شكلها أصفر ولغم أسود له وجه. Arabic forbidden-word party game with speech recognition, like Taboo or the NG word game.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rakkas&family=Changa:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#ffc414;color:#17120a;font:500 18px/1.55 Changa,Tahoma,sans-serif;overflow-x:clip;transition:background .3s;user-select:none;-webkit-user-select:none}
+body.boom{background:#e5281b;color:#fff;color-scheme:dark}body.hide{background:#17120a;color:#ffe9a8;color-scheme:dark}body.win{background:#12a06a;color:#fff}
+#app{min-height:100%;max-width:560px;margin:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
+h1,h2,.w{font-family:Rakkas,Changa,serif;font-weight:400;margin:0;line-height:1.15}h1{font-size:clamp(58px,18vw,92px);line-height:1}h2{font-size:38px}p{margin:0}
+.w{font-size:clamp(70px,24vw,120px);overflow-wrap:anywhere}.c{text-align:center}.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+button{font:800 20px/1.25 Changa,Tahoma,sans-serif;min-height:58px;border:0;border-radius:16px;padding:10px 16px;background:#17120a;color:#ffe9a8;width:100%;cursor:pointer}
+button:active{transform:translateY(2px)}button:focus-visible,input:focus-visible{outline:3px solid #e5281b;outline-offset:3px}button:disabled{opacity:.45}
+.boom button,.hide button,.win button{background:#fff;color:#17120a}.boom button:focus-visible,.hide button:focus-visible{outline-color:#ffc414}
+button.g{background:#0000!important;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.mine{width:min(74%,34vh);margin:0 auto;display:block}.shake{animation:sh .5s ease-in-out infinite}@keyframes sh{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.pop{animation:pop .45s ease-out}@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.15)}}
+.row{display:flex;gap:10px}.row input{flex:1;height:52px;border:0;border-radius:14px;background:#fff;color:#17120a;font:700 18px Changa,Tahoma;padding:0 14px;user-select:text;-webkit-user-select:text}.row button{width:52px;min-height:52px;padding:0;flex:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid button{overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips span{background:#fff;color:#17120a;border-radius:99px;padding:3px 14px;font-weight:700}.chips .x{background:#0000;color:inherit;text-decoration:line-through;opacity:.65}.chips .s{background:#12a06a;color:#fff}
+.talk{background:#fff;border-radius:18px;padding:14px 16px;font-size:23px;font-weight:700;line-height:1.35}
+.all{background:#e5281b;color:#fff;border-radius:18px;padding:8px 14px;font-weight:700}.all b{font:400 34px/1.2 Rakkas,Changa;display:block}
+.mic{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;min-height:28px}.mic i{width:14px;height:14px;border-radius:50%;background:#e5281b;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}
+.heard{font-size:15px;min-height:24px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}li{display:flex;justify-content:space-between;gap:10px;background:#0002;border-radius:12px;padding:6px 14px;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),LS='mined-names',FL='mined-mic';
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* كل سطر: الكلمة، ثم أشكالها الثانية */
+const WORDS=['والله|ولله','طيب','ليش|لاش','يعني','خلاص','بكرة|بكره|بكرا','قهوة','جوال|جوالي|جوالك','فلوس|فلوسي|فلوسك','حلو|حلوة','وين|فين','مين|منو','أمي|امي','نوم|انام|بنام|نايم','جوعان|جوعانة|جوع','صح','الحين|ذحين|دحين','أكيد','متى','سيارة|سيارتي|سيارتك','دوام|دوامي','مطعم','عشاء|عشا|تعشينا','بيت|بيتنا|بيتكم','فيلم|فلم','مباراة|مباريات','مستحيل','عادي','غريب|غريبة','بسرعة','شوي|شوية','كذاب|كذابة|تكذب','اسكت|اسكتي|اسكتوا','تعال|تعالي|تعالوا','أنا','يمكن','مرة|مره','كثير','ياخي|يا أخي','مشغول|مشغولة','تعبان|تعبانة','ريال|ريالات'];
+const ALL=['لا','انت|أنت|إنت|انتي','ايه|إيه|ايوه|أيوه|إي','ما','هذا|هذي|هذه'];
+const TALKS=['مين أبخل واحد فيكم؟ وليش؟','وش آخر كذبة قلتها؟','لو معك مليون، وش أول شي تسويه؟','مين أكثر واحد يتأخر؟','وش أسوأ أكلة ذقتها؟','مين ينام وقت الفيلم؟','وين تسافرون لو السفر بكرة؟','وش أكثر شي يقهرك في السواقة؟','مين أحسن لاعب في التاريخ؟','وش سويت اليوم من الصباح؟','مين يعرف يطبخ فيكم صدق؟','لو تبدّل حياتك مع واحد هنا، مين؟','وش أغرب شي اشتريته؟','مين أكثر واحد يعصّب؟','وش خططكم للويكند؟','أقنعنا نعزمك على العشاء','وش أول شي تسويه إذا صحيت؟','مين كان الأشقى وهو صغير؟','وش الفيلم اللي ما تمل منه؟','مين آخر واحد رد على القروب؟'];
+let S={ph:'home',names:['','',''],mic:false},rec=null,gen=0,want=false,fails=0,lastOk=0,tick=0,heard='',micErr='';
+
+/* السمع */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const norm=s=>s.replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
+const said=(text,entry)=>{const t=' '+norm(text)+' ';return entry.split('|').some(v=>{const k=norm(v);return [k,...(k.length>2?['ال','و','وال','ب','بال','لل','ف','ه','هال'].map(p=>p+k):[])].some(x=>t.includes(' '+x+' '))})};
+const stopMic=()=>{want=false;gen++;const r=rec;rec=null;if(r)try{r.abort()}catch(e){}};
+const startMic=()=>{want=true;if(!SR){micFail('none');return}const g=++gen,r=new SR();rec=r;r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;const t0=Date.now();
+ r.onstart=()=>{if(g!==gen)return;micErr='';if(S.ph==='mic'){try{localStorage.removeItem(FL)}catch(e){}}mark()};
+ r.onresult=e=>{if(g!==gen)return;fails=0;let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;hear(t)};
+ r.onerror=e=>{if(g!==gen)return;if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error))micFail(e.error)};
+ r.onend=()=>{if(g!==gen||!want)return;if(Date.now()-t0<1200)fails++;else fails=0;if(fails>6){micFail('stopped');return}setTimeout(()=>{if(g===gen&&want)startMic()},250+fails*200)};
+ try{r.start()}catch(e){micFail('stopped')}};
+const micFail=k=>{stopMic();micErr=k;if(S.ph==='mic')draw();else mark()};
+const mark=()=>{const m=$('#m');if(S.ph==='mic'){if(m)m.innerHTML='<i></i>يسمعك الحين';return}if(m)m.innerHTML=S.mic&&!micErr?'<i></i>الجوال يسمعكم':S.mic?'السمع وقف':'اضغطوا الزر إذا أحد قال كلمته';const b=$('#re');if(b)b.hidden=!(S.mic&&micErr)};
+const hear=t=>{heard=t.trim();const h=$('#h');if(h)h.textContent=heard?'سمعت: '+heard.split(' ').slice(-7).join(' '):'';
+ if(S.ph==='mic'){if(said(t,'قنبلة|قمبلة|القنبلة')){stopMic();S.mic=true;go('demo');bang()}return}
+ if(S.ph!=='play')return;S.quiet=Date.now();
+ if(S.all&&said(t,S.all))return blow({all:true,word:S.all});
+ const i=S.P.findIndex(p=>p.st==='live'&&said(t,p.w));if(i>=0)blow({i,word:S.P[i].w})};
+
+/* صوت الانفجار */
+let ac;const ctx=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}return ac};
+const bang=()=>{const a=ctx();try{navigator.vibrate?.([200,60,400])}catch(e){}if(!a)return;try{const t=a.currentTime+.03,d=1.5,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2.4);
+ const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(110,t+1.2);g.gain.value=.75;n.connect(f).connect(g).connect(a.destination);n.start(t);
+ const o=a.createOscillator(),q=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(34,t+.7);q.gain.setValueAtTime(.7,t);q.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(q).connect(a.destination);o.start(t);o.stop(t+1)}catch(e){}};
+
+/* اللغم */
+const mine=(m,cls='')=>{let h='';for(let i=0;i<8;i++)if(i!==2)h+=`<g transform="rotate(${i*45} 150 160)"><rect x="252" y="146" width="26" height="28" rx="4" fill="#3b3222"/><rect x="272" y="140" width="14" height="40" rx="7" fill="#e5281b"/><rect x="272" y="140" width="5" height="40" rx="2" fill="#ff8a70"/></g>`;
+ const eye=m==='boom'?'<path d="M96 132l34 26m0-26l-34 26M170 132l34 26m0-26l-34 26" stroke="#fff" stroke-width="10" stroke-linecap="round"/>':m==='evil'?'<path d="M88 128l50 18c-2 26-46 28-50-18zM212 128l-50 18c2 26 46 28 50-18z" fill="#fff"/><circle cx="116" cy="148" r="8"/><circle cx="184" cy="148" r="8"/>':'<ellipse cx="114" cy="146" rx="22" ry="26" fill="#fff"/><ellipse cx="186" cy="146" rx="22" ry="26" fill="#fff"/><circle cx="120" cy="150" r="10"/><circle cx="180" cy="150" r="10"/>';
+ const mouth=m==='boom'?'<ellipse cx="150" cy="208" rx="30" ry="24" fill="#e5281b"/>':'<path d="M104 190q46 44 92 0q-10 46-46 46t-46-46z" fill="#fff"/><path d="M127 205v24M150 211v25M173 205v24" stroke="#17120a" stroke-width="5"/>';
+ return `<svg class="mine ${cls}" viewBox="0 0 300 300" role="img" aria-label="لغم أسود له وجه"><ellipse cx="150" cy="288" rx="92" ry="9" fill="#0003"/>${h}<circle cx="150" cy="160" r="108" fill="#17120a"/><path d="M150 52a108 108 0 0 1 0 216c50-30 76-66 76-108s-26-78-76-108z" fill="#0006"/><path d="M68 124q18-44 58-54" stroke="#8a7a58" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M134 54V30q0-12 16-12t16 12v24z" fill="#3b3222"/><circle cx="150" cy="18" r="13" fill="#e5281b"/><circle cx="146" cy="14" r="4" fill="#ffb3a5"/>${eye}${mouth}</svg>`};
+
+const wd=e=>esc(e.split('|')[0]),nm=i=>esc(S.P[i].n),live=()=>S.P.map((p,i)=>i).filter(i=>S.P[i].st==='live');
+const go=(ph,o={})=>{Object.assign(S,o,{ph});draw();scrollTo(0,0)};
+const begin=()=>{const n=S.names.map((x,i)=>x.trim()||'لاعب '+ar(i+1));try{localStorage.setItem(LS,JSON.stringify(S.names))}catch(e){}
+ const old=S.used||[];let pool=WORDS.filter(w=>!old.includes(w));if(pool.length<n.length)pool=WORDS;const w=shuf(pool).slice(0,n.length);
+ go('blind',{used:pool===WORDS?w:[...old,...w],P:n.map((x,i)=>({n:x,w:w[i],st:'live',g:false})),k:0,one:false,b:null,all:'',el:0,ti:Math.floor(Math.random()*TALKS.length)})};
+const play=()=>{go('play',{quiet:Date.now()});if(S.mic){micErr='';fails=0;startMic();mark()}};
+const blow=b=>{stopMic();go('boom',{b});bang()};
+const next=()=>{const i=S.b?.i;S.b=null;if(live().length<=1)return go('end');
+ if(i>=0&&S.P[i].st==='live'){const f=WORDS.filter(w=>!S.used.includes(w)),w=shuf(f.length?f:WORDS.filter(w=>!S.P.some(p=>p.w===w)))[0];S.used.push(w);S.P[i].w=w;return go('blind',{k:i,one:true})}play()};
+const out=i=>{S.P[i].st='out';S.P[i].g=true;go('gone',{k:i})};
+
+const V={
+home:()=>`<div class="mid c"><h1>الكلمة الملغومة</h1>${mine('evil')}<p style="font-size:21px;font-weight:700">عليك كلمة، الكل يعرفها إلا أنت.<br>إذا قلتها تنفجر!</p></div><button data-a="micgo">ابدأ</button>`,
+mic:()=>micErr?`<div class="mid c">${mine('calm')}<h2>الجوال ما يقدر يسمع هنا</h2><p>${micErr==='stopped'?'السمع وقف. جرّبوا مرة ثانية.':'افتح الرابط في سفاري أو كروم واسمح بالمايك. وفي الآيفون والآيباد: الإعدادات، عام، لوحة المفاتيح، وشغّل الإملاء.'}</p></div><button data-a="micgo">جرّب مرة ثانية</button><button class="g" data-a="nomic">نلعب بالزر بدون سمع</button>`:
+ `<div class="mid c"><p>تجربة السمع</p><h2 style="font-size:50px">قولوا: «قنبلة»</h2>${mine('calm','shake')}<p class="mic" id="m">اسمح بالمايك إذا طلب منك</p><p class="heard" id="h"></p><p style="font-size:15px">الصوت يتحوّل لكلام عن طريق متصفحك، واللعبة ما تحفظ شي.</p></div><button class="g" data-a="nomic">نلعب بالزر بدون سمع</button>`,
+demo:()=>`<div class="mid c"><div class="w pop">بوووم!</div>${mine('boom','pop')}<h2>شفت؟ قلتها وطرت!</h2><p>هذا بيصير في الجلسة، بس وأنت ما تدري وش كلمتك.</p></div><button data-a="names">يالله نلعب</button>`,
+names:()=>`<h2>مين بيلعب؟</h2>${S.names.map((x,i)=>`<div class="row"><input id="p${i}" data-i="${i}" maxlength="14" autocomplete="off" placeholder="لاعب ${ar(i+1)}" aria-label="اسم اللاعب ${ar(i+1)}" value="${esc(x)}">${S.names.length>2?`<button class="g" data-a="del" data-i="${i}" aria-label="احذف اللاعب ${ar(i+1)}">×</button>`:''}</div>`).join('')}${S.names.length<8?'<button class="g" data-a="add">أضف لاعب</button>':''}<div class="mid"></div><button data-a="begin">لغّم الكلمات</button>`,
+blind:()=>`<div class="mid c"><p>${S.one?'كلمتك انكشفت، خذ وحدة جديدة':'الدور على'}</p><h2 style="font-size:60px">${nm(S.k)}</h2>${mine('calm')}<h2>غمّض عيونك!</h2><p>الباقين بيشوفون كلمتك. لا أحد يقولها بصوت.</p></div><button data-a="show">مغمّض، ورّونا الكلمة</button>`,
+show:()=>`<div class="mid c"><p>كلمة ${nm(S.k)}</p><div class="w">${wd(S.P[S.k].w)}</div><p>احفظوها، وخلّوا ${nm(S.k)} يقولها بدون ما يحس</p></div><button data-a="hid">حفظناها، أخفها</button>`,
+ready:()=>`<div class="mid c">${mine('evil')}<h2>حطّوا الجوال في النص وسولفوا</h2><p>استدرجوا بعض، وكل واحد ينتبه من لسانه.</p><p><b>اللي يقول أي كلمة ملغومة ينفجر هو</b>، حتى لو كانت كلمة غيره.</p></div><button data-a="play">شغّل الألغام</button>`,
+play:()=>`<p class="mic" id="m"></p><button class="g" id="re" data-a="remic" hidden>رجّع السمع</button><div class="mid c">${mine('evil','shake')}<p class="talk" id="tk">${esc(TALKS[S.ti])}</p><div id="al"></div><div class="chips">${S.P.map((p,i)=>`<span class="${p.st==='out'?'x':p.st==='safe'?'s':''}">${nm(i)}</span>`).join('')}</div><p class="heard" id="h"></p></div><button data-a="who">أحد قال كلمته!</button><div class="grid"><button class="g" data-a="talk">سالفة ثانية</button><button class="g" data-a="know" ${live().some(i=>!S.P[i].g)?'':'disabled'}>أعرف كلمتي</button></div>`,
+boom:()=>`<div class="c"><div class="w pop">بوووم!</div>${S.b.word?`<h2>انقالت «${wd(S.b.word)}»</h2><p>${S.b.all?'وهي ممنوعة على الكل':'لغم '+nm(S.b.i)}</p>`:''}</div>${mine('boom','pop')}<h2 class="c">مين قالها؟</h2><div class="grid">${live().map(i=>`<button data-a="out" data-i="${i}">${nm(i)}</button>`).join('')}</div><button class="g" data-a="false">ما أحد قالها، كمّلوا</button>`,
+gone:()=>`<div class="mid c"><h2 style="font-size:58px">${nm(S.k)} برا!</h2>${mine('boom')}<p>كلمة ${nm(S.k)} كانت</p><div class="w">${wd(S.P[S.k].w)}</div></div><button data-a="next">${live().length<=1?'مين الفايز؟':'كمّلوا السوالف'}</button>`,
+know:()=>`<div class="mid c"><h2>مين يبي يفك لغمه؟</h2><p>لك محاولة وحدة: صح تنجو، وغلط تنفجر.</p><div class="grid">${live().filter(i=>!S.P[i].g).map(i=>`<button data-a="try" data-i="${i}">${nm(i)}</button>`).join('')}</div></div><button class="g" data-a="play">رجوع</button>`,
+guess:()=>`<div class="mid c"><h2 style="font-size:54px">${nm(S.k)}، وش كلمتك؟</h2>${mine('calm','shake')}<p>قلها بصوت، والباقين يحكمون. السمع موقوف الحين.</p></div><div class="grid"><button data-a="right">صح</button><button data-a="wrong">غلط</button></div>`,
+safe:()=>`<div class="mid c"><h2 style="font-size:58px">${nm(S.k)} فك اللغم!</h2>${mine('calm')}<p>نجاة لآخر اللعبة. بس انتبهوا، الألغام الباقية شغّالة.</p></div><button data-a="next">${live().length<=1?'شوفوا النتيجة':'كمّلوا السوالف'}</button>`,
+end:()=>{const w=S.P.filter(p=>p.st!=='out').map(p=>esc(p.n));return `<div class="mid c"><p>${w.length>1?'اللي نجوا من الألغام':'آخر واحد ما انفجر'}</p><h2 style="font-size:58px">${w.join(' و')||'ولا أحد!'}</h2>${mine('calm')}<ul>${S.P.map(p=>`<li><span>${esc(p.n)}</span><span>«${wd(p.w)}»</span></li>`).join('')}</ul></div><button data-a="begin">مرة ثانية بكلمات جديدة</button><button class="g" data-a="names">غيّر اللاعبين</button>`}};
+const paintAll=()=>{const a=$('#al');if(a)a.innerHTML=S.all?`<div class="all pop">الكل ممنوع يقول<b>${wd(S.all)}</b></div>`:''};
+function draw(){clearInterval(tick);heard='';document.body.className=['boom','demo','gone'].includes(S.ph)?'boom':S.ph==='show'?'hide':['end','safe'].includes(S.ph)?'win':'';app.innerHTML=V[S.ph]();
+ if(S.ph==='play'){mark();paintAll();tick=setInterval(()=>{if(document.hidden)return;S.el++;if(S.el%35===0)talk();if(S.el%75===0){S.all=ALL[Math.floor(S.el/75-1)%ALL.length];paintAll()}},1000)}}
+const talk=()=>{S.ti=(S.ti+1+Math.floor(Math.random()*(TALKS.length-1)))%TALKS.length;const t=$('#tk');if(t)t.textContent=TALKS[S.ti]};
+const A={
+micgo:()=>{ctx();micErr='';fails=0;S.mic=false;try{localStorage.setItem(FL,'1')}catch(e){}go('mic');startMic()},
+nomic:()=>{stopMic();S.mic=false;try{localStorage.removeItem(FL)}catch(e){}go('names')},
+names:()=>go('names'),add:()=>{S.names.push('');draw();$('#p'+(S.names.length-1)).focus()},del:i=>{S.names.splice(i,1);draw()},
+begin,show:()=>go('show'),hid:()=>S.one?play():S.k+1<S.P.length?go('blind',{k:S.k+1}):go('ready'),play,talk,
+remic:()=>{micErr='';fails=0;startMic();mark()},who:()=>blow({}),out,false:next,next,
+know:()=>{stopMic();go('know')},try:i=>go('guess',{k:i}),
+right:()=>{S.P[S.k].st='safe';go('safe')},wrong:()=>{bang();out(S.k)}};
+app.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b&&!b.disabled)A[b.dataset.a](+b.dataset.i)});
+app.addEventListener('input',e=>{if(e.target.dataset.i)S.names[+e.target.dataset.i]=e.target.value});
+const boot=d=>{try{const n=JSON.parse(localStorage.getItem(LS));if(Array.isArray(n)&&n.length>1)S.names=n.slice(0,8).map(String)}catch(e){}
+ if(d?.S){S=d.S;if(S.ph==='play'){S.ph='ready'}else if(S.ph==='show')S.ph='blind';else if(S.ph==='mic')S.ph='home'}
+ draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({S}));h?.ready?h.ready(boot):boot(h?.data);
+}
+</script></body></html>
