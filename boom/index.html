@@ -35,8 +35,8 @@ const $=s=>document.querySelector(s),app=$('#app'),LS='mined-names',FL='mined-mi
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* كل سطر: الكلمة، ثم أشكالها الثانية */
-const WORDS=['والله|ولله','طيب','ليش|لاش','يعني','خلاص','بكرة|بكره|بكرا','قهوة','جوال|جوالي|جوالك','فلوس|فلوسي|فلوسك','حلو|حلوة','وين|فين','مين|منو','أمي|امي','نوم|انام|بنام|نايم','جوعان|جوعانة|جوع','صح','الحين|ذحين|دحين','أكيد','متى','سيارة|سيارتي|سيارتك','دوام|دوامي','مطعم','عشاء|عشا|تعشينا','بيت|بيتنا|بيتكم','فيلم|فلم','مباراة|مباريات','مستحيل','عادي','غريب|غريبة','بسرعة','شوي|شوية','كذاب|كذابة|تكذب','اسكت|اسكتي|اسكتوا','تعال|تعالي|تعالوا','أنا','يمكن','مرة|مره','كثير','ياخي|يا أخي','مشغول|مشغولة','تعبان|تعبانة','ريال|ريالات'];
-const ALL=['لا','انت|أنت|إنت|انتي','ايه|إيه|ايوه|أيوه|إي','ما','هذا|هذي|هذه'];
+const WORDS=['والله|ولله','طيب','ليش|لاش','يعني','خلاص','بكرة|بكره|بكرا','قهوة','جوال|جوالي|جوالك','فلوس|فلوسي|فلوسك','حلو|حلوة','وين|فين','مين|منو','أمي|امي','نوم|انام|بنام|نايم','جوعان|جوعانة|جوع','الحين|ذحين|دحين','أكيد','متى','سيارة|سيارتي|سيارتك','دوام|دوامي','مطعم','عشاء|عشا|تعشينا','بيت|بيتنا|بيتكم','فيلم|فلم','مباراة|مباريات','مستحيل','عادي','بسرعة','شوي|شوية','كذاب|كذابة|تكذب','اسكت|اسكتي|اسكتوا','تعال|تعالي|تعالوا','يمكن','كثير','ياخي|يا أخي','مشغول|مشغولة','تعبان|تعبانة','ريال|ريالات'];
+const ALL=['لا','انت|أنت|إنت|انتي','ما','هذا|هذي|هذه'];
 const TALKS=['مين أبخل واحد فيكم؟ وليش؟','وش آخر كذبة قلتها؟','لو معك مليون، وش أول شي تسويه؟','مين أكثر واحد يتأخر؟','وش أسوأ أكلة ذقتها؟','مين ينام وقت الفيلم؟','وين تسافرون لو السفر بكرة؟','وش أكثر شي يقهرك في السواقة؟','مين أحسن لاعب في التاريخ؟','وش سويت اليوم من الصباح؟','مين يعرف يطبخ فيكم صدق؟','لو تبدّل حياتك مع واحد هنا، مين؟','وش أغرب شي اشتريته؟','مين أكثر واحد يعصّب؟','وش خططكم للويكند؟','أقنعنا نعزمك على العشاء','وش أول شي تسويه إذا صحيت؟','مين كان الأشقى وهو صغير؟','وش الفيلم اللي ما تمل منه؟','مين آخر واحد رد على القروب؟'];
 let S={ph:'home',names:['','',''],mic:false},rec=null,gen=0,want=false,fails=0,lastOk=0,tick=0,heard='',micErr='',mode=0,got=false,dog=0,trace=[];
 const MODES=[[true,'ar-SA'],[false,'ar-SA'],[false,'ar']],tr=x=>{if(trace[trace.length-1]!==x)trace.push(x);trace=trace.slice(-6);const d=$('#d');if(d)d.textContent='رمز الفحص: '+trace.join(' · ')};
@@ -44,27 +44,40 @@ const MODES=[[true,'ar-SA'],[false,'ar-SA'],[false,'ar']],tr=x=>{if(trace[trace.
 /* السمع */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const norm=s=>s.replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
-const said=(text,entry)=>{const t=' '+norm(text)+' ';return entry.split('|').some(v=>{const k=norm(v);return [k,...(k.length>2?['ال','و','وال','ب','بال','لل','ف','ه','هال'].map(p=>p+k):[])].some(x=>t.includes(' '+x+' '))})};
-const stopMic=()=>{want=false;gen++;clearTimeout(dog);const r=rec;rec=null;if(r)try{r.abort()}catch(e){}};
-const startMic=()=>{want=true;if(!SR){tr('no-api');micFail('none');return}try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}const g=++gen,r=new SR();rec=r;r.lang=MODES[mode][1];r.continuous=MODES[mode][0];tr('m'+mode);r.interimResults=true;r.maxAlternatives=1;const t0=Date.now();
- r.onsoundstart=()=>{if(g===gen){tr('sound');if(S.ph==='mic'&&!heard){const h=$('#h');if(h)h.textContent='وصلني صوت، كمّل…'}}};
- clearTimeout(dog);if(!got)dog=setTimeout(()=>{if(g!==gen||!want||got)return;mode=(mode+1)%MODES.length;tr('silent');const q=$('#h');if(q)q.textContent='ما سمعتك للحين، قرّب وقلها مرة ثانية';gen++;rec=null;try{r.abort()}catch(e){}setTimeout(()=>{if(want&&!rec)startMic()},350)},9000);
- r.onstart=()=>{if(g!==gen)return;tr('start');micErr='';if(S.ph==='mic'){try{localStorage.removeItem(FL)}catch(e){}}mark()};
- r.onresult=e=>{if(g!==gen)return;fails=0;got=true;tr('text');let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;hear(t)};
- r.onerror=e=>{if(g!==gen)return;tr(e.error);if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error))micFail(e.error)};
- r.onend=()=>{if(g!==gen||!want)return;if(Date.now()-t0<1200)fails++;else fails=0;if(fails>6){micFail('stopped');return}setTimeout(()=>{if(g===gen&&want)startMic()},250+fails*200)};
- try{r.start()}catch(e){tr('throw');micFail('stopped')}};
+const PH={'ق':'ك','غ':'ك','ث':'س','ص':'س','ذ':'د','ض':'د','ظ':'د','ز':'د','ط':'ت','ح':'ه','ع':'ا'},phon=w=>w.replace(/[قغثصذضظزطحع]/g,c=>PH[c]).replace(/(.)\1+/g,'$1');
+const near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let x=a.length-1,y=b.length-1;while(x>=i&&y>=i&&a[x]===b[y]){x--;y--}return x-i<1&&y-i<1};
+const PRE=['','ال','و','وال','ب','بال','ل','لل','ف','ه','هال'];
+const said=(text,entry)=>{const t=' '+norm(text)+' ',T=t.trim().split(' ');return entry.split('|').some(v=>{const k=norm(v);if(k.includes(' '))return t.includes(' '+k+' ');
+ return (k.length>2?PRE:['']).some(p=>{const x=p+k,f=phon(x);return T.some(w=>w===x||(k.length>3&&phon(w)===f)||(k.length>5&&near(w,x)))})})};
+/* جهاز سمع واحد بس: ما نبدأ جلسة جديدة إلا بعد ما تقفل اللي قبلها (سفاري يعلّق بصمت غير كذا) */
+let busy=false,t0=0,lastEv=0,closing=0;
+const session=k=>{try{if(navigator.audioSession)navigator.audioSession.type=k}catch(e){}};
+const stopMic=()=>{want=false;gen++;clearInterval(dog);if(rec&&busy)shut()};
+const shut=()=>{closing=Date.now();try{rec.stop()}catch(e){}const c=closing;setTimeout(()=>{if(busy&&closing===c){try{rec.abort()}catch(e){}}},700);setTimeout(()=>{if(busy&&closing===c){tr('stuck');rec=null;ended()}},2200)};
+const ended=()=>{busy=false;closing=0;if(!want)return;fails=Date.now()-t0<900?fails+1:0;if(fails>8){micFail('stopped');return}setTimeout(open1,120+fails*250)};
+const build=()=>{const r=new SR();r.interimResults=true;r.maxAlternatives=5;const me=()=>r===rec;
+ r.onstart=()=>{if(!me())return;lastEv=Date.now();tr('start');if(!want){shut();return}micErr='';try{localStorage.removeItem(FL)}catch(e){}mark()};
+ r.onsoundstart=r.onspeechstart=()=>{if(me()&&want){tr('sound');const h=$('#h');if(S.ph==='mic'&&h&&!heard)h.textContent='وصلني صوت، كمّل…'}};
+ r.onresult=e=>{if(!me()||!want||closing)return;lastEv=Date.now();fails=0;got=true;tr('text');let t='',alt='';for(let i=e.resultIndex;i<e.results.length;i++){const q=e.results[i];t+=' '+q[0].transcript;for(let j=1;j<q.length;j++)alt+=' . '+q[j].transcript}hear(t,alt)};
+ r.onerror=e=>{if(!me())return;tr(e.error);if(want&&['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){busy=false;micFail(e.error)}};
+ r.onend=()=>{if(me())ended()};return r};
+const open1=()=>{if(!want||busy)return;if(document.hidden){setTimeout(open1,600);return}
+ if(!rec)rec=build();rec.lang=MODES[mode][1];rec.continuous=MODES[mode][0];busy=true;t0=lastEv=Date.now();tr('m'+mode);
+ try{rec.start()}catch(e){tr('throw');busy=false;rec=null;if(++fails>8)micFail('stopped');else setTimeout(open1,400)}};
+const startMic=()=>{if(!SR){tr('no-api');micFail('none');return}want=true;gen++;session('play-and-record');try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}
+ clearInterval(dog);dog=setInterval(()=>{if(!want||!busy||closing||document.hidden)return;if(Date.now()-lastEv>(got?14000:9000)){tr('silent');if(!got){mode=(mode+1)%MODES.length;const q=$('#h');if(q)q.textContent='ما سمعتك للحين، قرّب وقلها مرة ثانية'}lastEv=Date.now();shut()}},1000);
+ open1()};
 const micFail=k=>{stopMic();micErr=k;if(S.ph==='mic')draw();else mark()};
 const mark=()=>{const m=$('#m');if(S.ph==='mic'){if(m)m.innerHTML='<i></i>يسمعك الحين';return}if(m)m.innerHTML=S.mic&&!micErr?'<i></i>الجوال يسمعكم':S.mic?'السمع وقف':'اضغطوا الزر إذا أحد قال كلمته';const b=$('#re');if(b)b.hidden=!(S.mic&&micErr)};
-const hear=t=>{heard=t.trim();const h=$('#h');if(h)h.textContent=heard?'سمعت: '+heard.split(' ').slice(-7).join(' '):'';
- if(S.ph==='mic'){if(said(t,'قنبلة|قمبلة|القنبلة')){stopMic();S.mic=true;go('demo');bang()}return}
- if(S.ph!=='play')return;S.quiet=Date.now();
+const hear=(t,alt='')=>{heard=t.trim();const h=$('#h');if(h)h.textContent=heard?'سمعت: '+heard.split(' ').slice(-7).join(' '):'';
+ if(S.ph==='mic'){t+=alt;if(said(t,'قنبلة|قمبلة|قنابل|انبلة|جنبلة|قنبل')){stopMic();S.mic=true;go('demo');bang()}return}
+ if(S.ph!=='play')return;t+=alt;
  if(S.all&&said(t,S.all))return blow({all:true,word:S.all});
  const i=S.P.findIndex(p=>p.st==='live'&&said(t,p.w));if(i>=0)blow({i,word:S.P[i].w})};
 
 /* صوت الانفجار */
 let ac;const ctx=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}return ac};
-const bang=()=>{const a=ctx();try{navigator.vibrate?.([200,60,400])}catch(e){}if(!a)return;try{const t=a.currentTime+.03,d=1.5,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2.4);
+const bang=()=>{session('playback');const a=ctx();try{navigator.vibrate?.([200,60,400])}catch(e){}if(!a)return;try{const t=a.currentTime+.03,d=1.5,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2.4);
  const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(110,t+1.2);g.gain.value=.75;n.connect(f).connect(g).connect(a.destination);n.start(t);
  const o=a.createOscillator(),q=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(34,t+.7);q.gain.setValueAtTime(.7,t);q.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(q).connect(a.destination);o.start(t);o.stop(t+1)}catch(e){}};
 
@@ -89,7 +102,7 @@ const WHY={none:'هذا المتصفح ما يدعم السمع. افتح الر
 const V={
 home:()=>`<div class="mid c"><h1>الكلمة الملغومة</h1>${mine('evil')}<p style="font-size:21px;font-weight:700">عليك كلمة، الكل يعرفها إلا أنت.<br>إذا قلتها تنفجر!</p></div><button data-a="micgo">ابدأ</button>`,
 mic:()=>micErr?`<div class="mid c">${mine('calm')}<h2>الجوال ما يقدر يسمع هنا</h2><p>${WHY[micErr]||WHY.none}</p><p class="heard" id="d" dir="rtl">رمز الفحص: ${trace.join(' · ')}</p></div><button data-a="micgo">جرّب مرة ثانية</button><button class="g" data-a="nomic">نلعب بالزر بدون سمع</button>`:
- `<div class="mid c"><p>تجربة السمع</p><h2 style="font-size:50px">قولوا: «قنبلة»</h2>${mine('calm','shake')}<p class="mic" id="m">اسمح بالمايك إذا طلب منك</p><p class="heard" id="h"></p><p style="font-size:15px">الصوت يتحوّل لكلام عن طريق متصفحك، واللعبة ما تحفظ شي.</p><p class="heard" id="d"></p></div><button class="g" data-a="nomic">نلعب بالزر بدون سمع</button>`,
+ `<div class="mid c"><p>تجربة السمع</p><h2 style="font-size:38px">قولوا: «انتبهوا من القنبلة»</h2>${mine('calm','shake')}<p class="mic" id="m">اسمح بالمايك إذا طلب منك</p><p class="heard" id="h"></p><p style="font-size:15px">الصوت يتحوّل لكلام عن طريق متصفحك، واللعبة ما تحفظ شي.</p><p class="heard" id="d"></p></div><button class="g" data-a="nomic">نلعب بالزر بدون سمع</button>`,
 demo:()=>`<div class="mid c"><div class="w pop">بوووم!</div>${mine('boom','pop')}<h2>شفت؟ قلتها وطرت!</h2><p>هذا بيصير في الجلسة، بس وأنت ما تدري وش كلمتك.</p></div><button data-a="names">يالله نلعب</button>`,
 names:()=>`<h2>مين بيلعب؟</h2>${S.names.map((x,i)=>`<div class="row"><input id="p${i}" data-i="${i}" maxlength="14" autocomplete="off" placeholder="لاعب ${ar(i+1)}" aria-label="اسم اللاعب ${ar(i+1)}" value="${esc(x)}">${S.names.length>2?`<button class="g" data-a="del" data-i="${i}" aria-label="احذف اللاعب ${ar(i+1)}">×</button>`:''}</div>`).join('')}${S.names.length<8?'<button class="g" data-a="add">أضف لاعب</button>':''}<div class="mid"></div><button data-a="begin">لغّم الكلمات</button>`,
 blind:()=>`<div class="mid c"><p>${S.one?'كلمتك انكشفت، خذ وحدة جديدة':'الدور على'}</p><h2 style="font-size:60px">${nm(S.k)}</h2>${mine('calm')}<h2>غمّض عيونك!</h2><p>الباقين بيشوفون كلمتك. لا أحد يقولها بصوت.</p></div><button data-a="show">مغمّض، ورّونا الكلمة</button>`,
